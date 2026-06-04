@@ -1,15 +1,17 @@
-from typing import List, Tuple
+from typing import List, Tuple, Set
 import heapq
 
 AdjacencyMatrix = List[List[int|float|None]]
 AdjacencyList = List[List[Tuple[int, int|float]]]
+INF = 10**9
+
 
 def read_instance(file_path: str) -> AdjacencyMatrix:
     graph: AdjacencyMatrix = []
 
     with open(file_path, 'r') as file:
         for line in file:
-            weights = [int(weight) if weight.isdigit() else None for weight in line.split()]
+            weights = [int(weight) if weight != '-' else None for weight in line.split()]
             graph.append(weights)
 
     return graph
@@ -26,8 +28,7 @@ def to_adjacency_list(graph: AdjacencyMatrix) -> AdjacencyList:
 
 def floyd_warshall(graph: AdjacencyMatrix) -> AdjacencyMatrix:
     num_vertices = len(graph)
-    distances: AdjacencyMatrix = [[float('inf')] * num_vertices for _ in range(num_vertices)]
-    has_negative_cycle = False
+    distances: AdjacencyMatrix = [[INF] * num_vertices for _ in range(num_vertices)]
 
     for i in range(num_vertices):
         for j in range(num_vertices):
@@ -36,23 +37,33 @@ def floyd_warshall(graph: AdjacencyMatrix) -> AdjacencyMatrix:
             elif graph[i][j] is not None:
                 distances[i][j] = graph[i][j]
 
+    for row in distances:
+        print_distances(row)
+
     for k in range(num_vertices):
         for i in range(num_vertices):
             for j in range(num_vertices):
-                if distances[i][j] > distances[i][k] + distances[k][j]:
+                if distances[i][k] < INF and distances[k][j] < INF and distances[i][j] > distances[i][k] + distances[k][j]:
                     distances[i][j] = distances[i][k] + distances[k][j]
-                    if i == j and distances[i][j] < 0:
-                        has_negative_cycle = True
+
+    has_negative_cycle = False
+
+    for i in range(num_vertices):
+        if distances[i][i] < 0:
+            has_negative_cycle = True
+            break
 
     return distances, has_negative_cycle
 
 def dijkstra(graph: AdjacencyList, start_vertex: int) -> List[int|float]:
     num_vertices = len(graph)
-    distances: List[int|float] = [float('inf')] * num_vertices
+    distances: List[int|float] = [INF] * num_vertices
     distances[start_vertex] = 0
 
     priority_queue: List[Tuple[int|float, int]] = []
     heapq.heappush(priority_queue, (0, start_vertex))
+
+    visited: Set[int] = set()
 
     while priority_queue:
         min_distance, current_vertex = heapq.heappop(priority_queue)
@@ -60,7 +71,12 @@ def dijkstra(graph: AdjacencyList, start_vertex: int) -> List[int|float]:
         if min_distance > distances[current_vertex]:
             continue
 
+        visited.add(current_vertex) 
+
         for neighbor, weight in graph[current_vertex]:
+            if neighbor in visited:
+                continue
+
             distance = min_distance + weight
 
             if distance < distances[neighbor]:
@@ -71,7 +87,7 @@ def dijkstra(graph: AdjacencyList, start_vertex: int) -> List[int|float]:
 
 def bellman_ford(graph: AdjacencyList, start_vertex: int) -> List[int|float]:
     num_vertices = len(graph)
-    distances: List[int|float] = [float('inf')] * num_vertices
+    distances: List[int|float] = [INF] * num_vertices
     distances[start_vertex] = 0
 
     for _ in range(num_vertices - 1):
@@ -100,13 +116,26 @@ def print_negative_cycle_warning(has_negative_cycle: bool) -> None:
     print(f"\nThe graph {'contains' if has_negative_cycle else 'does not contain'} a negative cycle.")
 
 def print_distances(distances: List[int|float]) -> None:
-    print(" ".join([str(distances[vertex]).rjust(2) if distances[vertex] != float('inf') else ' ∞' for vertex in range(len(distances))]))
+    def to_string(value: int|float) -> str:
+        string_value = ''
+
+        if value == INF:
+            string_value = '+∞'
+        elif value < 0:
+            string_value = str(value)
+        else:
+            string_value = f"+{value}"
+
+        return string_value.rjust(5)
+
+
+    print(" ".join([to_string(distances[vertex]) for vertex in range(len(distances))]))
 
 INSTANCE_FILE_PATHS: List[str] = [
-    'positive_weights_6v_6e.txt',
-    'positive_weights_7v_8e.txt',
+    'positive_weights_6v_8e.txt',
+    'positive_weights_7v_9e.txt',
     'negative_weights_6v_6e.txt',
-    'negative_weights_7v_8e.txt',
+    'negative_weights_7v_9e.txt',
     'negative_cycle_6v_5e.txt',
     'negative_cycle_7v_7e.txt',
 ]
@@ -127,16 +156,16 @@ for instance_file_path in INSTANCE_FILE_PATHS:
 
     start_vertex = 0
 
-    print_line()
-    print(f"\nRunning Dijkstra Algorithm (from vertex {start_vertex}):\n")
-    dijkstra_distances = dijkstra(adjacency_list, start_vertex)
-    print_distances(dijkstra_distances)
+    # print_line()
+    # print(f"\nRunning Dijkstra Algorithm (from vertex {start_vertex}):\n")
+    # dijkstra_distances = dijkstra(adjacency_list, start_vertex)
+    # print_distances(dijkstra_distances)
 
-    print_line()
-    print(f"\nRunning Bellman-Ford Algorithm (from vertex {start_vertex}):\n")
-    bellman_ford_distances, bellman_ford_has_negative_cycle = bellman_ford(adjacency_list, start_vertex)
-    print_distances(bellman_ford_distances)
-    print_negative_cycle_warning(bellman_ford_has_negative_cycle)
+    # print_line()
+    # print(f"\nRunning Bellman-Ford Algorithm (from vertex {start_vertex}):\n")
+    # bellman_ford_distances, bellman_ford_has_negative_cycle = bellman_ford(adjacency_list, start_vertex)
+    # print_distances(bellman_ford_distances)
+    # print_negative_cycle_warning(bellman_ford_has_negative_cycle)
 
-    print_line()
-    print()
+    # print_line()
+    # print()

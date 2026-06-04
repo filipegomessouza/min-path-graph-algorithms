@@ -14,10 +14,10 @@ def read_instance(file_path: str) -> AdjacencyMatrix:
     return graph
 
 INSTANCE_FILE_PATHS: List[str] = [
-    'positive_weights_6v_6e.txt',
-    'positive_weights_7v_8e.txt',
+    'positive_weights_6v_8e.txt',
+    'positive_weights_7v_9e.txt',
     'negative_weights_6v_6e.txt',
-    'negative_weights_7v_8e.txt',
+    'negative_weights_7v_9e.txt',
     'negative_cycle_6v_5e.txt',
     'negative_cycle_7v_7e.txt',
 ]
@@ -25,7 +25,7 @@ INSTANCE_FILE_PATHS: List[str] = [
 for instance_file_path in INSTANCE_FILE_PATHS:
     adjacency_matrix_graph = read_instance(instance_file_path)
     
-    graphviz_graph = graphviz.Graph(format='png')
+    graphviz_graph = graphviz.Digraph(format='png')
     graphviz_graph.attr(rankdir='LR')
 
     graphviz_graph.attr('node',
@@ -44,9 +44,6 @@ for instance_file_path in INSTANCE_FILE_PATHS:
    
     for i, neighbors in enumerate(adjacency_matrix_graph):
         for j, weight in enumerate(neighbors):
-            if j < i:
-                continue
-
             if weight is not None:
                 graphviz_graph.edge(str(i), str(j), label=str(weight))
 
