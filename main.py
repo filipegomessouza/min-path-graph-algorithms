@@ -3,8 +3,8 @@ import heapq
 
 AdjacencyMatrix = List[List[int|float|None]]
 AdjacencyList = List[List[Tuple[int, int|float]]]
-INF = 10**9
 
+INF = 10**9
 
 def read_instance(file_path: str) -> AdjacencyMatrix:
     graph: AdjacencyMatrix = []
