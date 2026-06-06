@@ -37,9 +37,6 @@ def floyd_warshall(graph: AdjacencyMatrix) -> AdjacencyMatrix:
             elif graph[i][j] is not None:
                 distances[i][j] = graph[i][j]
 
-    for row in distances:
-        print_distances(row)
-
     for k in range(num_vertices):
         for i in range(num_vertices):
             for j in range(num_vertices):
@@ -93,14 +90,14 @@ def bellman_ford(graph: AdjacencyList, start_vertex: int) -> List[int|float]:
     for _ in range(num_vertices - 1):
         for vertex in range(num_vertices):
             for neighbor, weight in graph[vertex]:
-                if distances[vertex] + weight < distances[neighbor]:
+                if distances[vertex] != INF and distances[vertex] + weight < distances[neighbor]:
                     distances[neighbor] = distances[vertex] + weight
 
     has_negative_cycle = False
 
     for vertex in range(num_vertices):
         for neighbor, weight in graph[vertex]:
-            if distances[vertex] + weight < distances[neighbor]:
+            if distances[vertex] != INF and distances[vertex] + weight < distances[neighbor]:
                 has_negative_cycle = True
                 break
 
@@ -154,18 +151,21 @@ for instance_file_path in INSTANCE_FILE_PATHS:
         print_distances(row)
     print_negative_cycle_warning(floyd_warshall_has_negative_cycle)
 
-    start_vertex = 0
+    print_line()
+    print(f"\nRunning Dijkstra Algorithm (from all sources):\n")
 
-    # print_line()
-    # print(f"\nRunning Dijkstra Algorithm (from vertex {start_vertex}):\n")
-    # dijkstra_distances = dijkstra(adjacency_list, start_vertex)
-    # print_distances(dijkstra_distances)
+    for start_vertex in range(len(adjacency_list)):
+        dijkstra_distances = dijkstra(adjacency_list, start_vertex)
+        print_distances(dijkstra_distances)
 
-    # print_line()
-    # print(f"\nRunning Bellman-Ford Algorithm (from vertex {start_vertex}):\n")
-    # bellman_ford_distances, bellman_ford_has_negative_cycle = bellman_ford(adjacency_list, start_vertex)
-    # print_distances(bellman_ford_distances)
-    # print_negative_cycle_warning(bellman_ford_has_negative_cycle)
+    print_line()
+    print(f"\nRunning Bellman-Ford Algorithm (from all sources):\n")
 
-    # print_line()
-    # print()
+    for start_vertex in range(len(adjacency_list)):
+        bellman_ford_distances, bellman_ford_has_negative_cycle = bellman_ford(adjacency_list, start_vertex)
+        print_distances(bellman_ford_distances)
+    
+    print_negative_cycle_warning(bellman_ford_has_negative_cycle)
+
+    print_line()
+    print()
