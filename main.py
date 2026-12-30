@@ -161,10 +161,13 @@ for instance_file_path in INSTANCE_FILE_PATHS:
     print_line()
     print(f"\nRunning Bellman-Ford Algorithm (from all sources):\n")
 
+    bellman_ford_has_negative_cycle = False
+
     for start_vertex in range(len(adjacency_list)):
-        bellman_ford_distances, bellman_ford_has_negative_cycle = bellman_ford(adjacency_list, start_vertex)
+        bellman_ford_distances, has_negative_cycle = bellman_ford(adjacency_list, start_vertex)
+        bellman_ford_has_negative_cycle = bellman_ford_has_negative_cycle or has_negative_cycle
         print_distances(bellman_ford_distances)
-    
+
     print_negative_cycle_warning(bellman_ford_has_negative_cycle)
 
     print_line()
